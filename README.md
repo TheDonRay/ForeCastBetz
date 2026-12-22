@@ -89,7 +89,7 @@ The full diagram is in [`backend/system-design/analysis-pipeline-flows.drawio`](
 
 Planned layout. Folders fill in as each phase is built.
 
-```
+```text
 ForeCastBetz/
 ├── backend/
 │   ├── app.js              # Builds the Express app (no listen, so tests can import it)
@@ -201,7 +201,7 @@ Every service logs JSON through one shared Pino logger in `config/logger.js`.
 
 This project is built partly by AI agents. Each feature goes through the same pipeline, and automated checks decide whether the result is acceptable.
 
-```
+```text
 spec → plan → branch → code → tests + lint (CI) → code review → merge
 ```
 
