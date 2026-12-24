@@ -24,11 +24,11 @@ const Analyses = new Map();
 //         - build the object: id, market_id, date, status: 'queued'
 //         - save it in the Map with .set()
 //         - return the object
-export async function createAnalysis({ market_id, date }) { 
-  // id generated here 
-  const idGenerated = randomUUID(); 
+export const createAnalysis = async ({ market_id, date }) => {
+  // id generated here
+  const idGenerated = randomUUID();
   //check for id valid
-  console.log(`id generated: ${idGenerated}`);
+  // console.log(`id generated: ${idGenerated}`);
   // definet the analysis object here as such:
   const analysisObject = {
     id: idGenerated,
@@ -37,22 +37,25 @@ export async function createAnalysis({ market_id, date }) {
     status: "queued",
   };
   // input that into the map here as such
-  console.log("Analysis Object created successfully");
+  // console.log("Analysis Object created successfully");
   //save it into the map
   Analyses.set(idGenerated, analysisObject);
   //return the object here as such
   return analysisObject;
-} 
+};
 
-// test run below for the function we just worked on 
-// going to go ahead and invoke this function here as such 
-const testRun = await createAnalysis({ 
-    market_id: 'DFBHDFH-SDKJ-K15', 
-    date: '2026-12-23'
-}); 
+// test run below for the function we just worked on
+// going to go ahead and invoke this function here as such
+// const testRun = await createAnalysis({
+//     market_id: 'DFBHDFH-SDKJ-K15',
+//     date: '2026-12-23'
+// });
 
-//log it now 
-console.log(testRun); 
+//log it now
+// console.log(testRun);
 
 // TODO 4: export an async function getAnalysis(id)
 //         - return what the Map has for that id (undefined if there is no match)
+export const getAnalysis = async (id) => {
+  return Analyses.get(id);
+};
