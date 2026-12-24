@@ -222,8 +222,13 @@ Agents write the boilerplate: setup, CRUD, tests and CI. The core learning code,
 ## Roadmap
 
 - [x] **System design**: architecture and job flow diagram
-- [x] **Phase 0: Setup**: npm project, Express, the `app.js`/`server.js` split, Pino logger, ESLint, Vitest, CI, `CLAUDE.md`
+- [x] **Phase 0: Setup**: npm project, Express, the `app.js`/`server.js` split, Pino logger, Prettier
 - [ ] **Phase 1: API with in-memory data**: `POST /analyses` returns 202, `GET /analyses/:id` - In Progress
+  - [x] Service: create and look up analyses in an in-memory `Map`
+  - [ ] Controller: `postAnalysis` (202, 400) and `getAnalysisById` (200, 404)
+  - [ ] Routes: router mounted at `/analyses`
+  - [ ] Test all four responses: 202, 400, 200, 404
+- [ ] **Software factory** (after Phase 1): ESLint, Vitest and Supertest, GitHub Actions CI, `CLAUDE.md`, specs, `.claude/settings.json`
 - [ ] **Phase 2: MongoDB**: Docker Compose and a Mongoose job model
 - [ ] **Phase 3: Queue**: BullMQ flow with parent and child jobs, `failParentOnFailure`, idempotent job IDs
 - [ ] **Phase 4: Fetch workers**: Kalshi and NWS clients, per-worker rate limits, Redis cache with 60s TTL
