@@ -10,22 +10,22 @@ import { createAnalysis, getAnalysis } from "../services/analysis.service.js";
 //         - log it: req.log.info({ analysisId: analysis.id }, 'analysis queued')
 //         - respond with 202 and { id, status }
 export const postAnalysis = async (req, res) => {
-    try { 
-      const { market_id, date } = req.body ?? {};
-      if (!market_id || !date) {
-        return res.status(400).json({ error: "market_id or date missing" });
-      }
-      // pass the req body data into the createAnalysis function as one object
-      const analysis = await createAnalysis({ market_id, date });
-      // log the req that we are making to this function with our arguments
-      req.log.info({ analysisId: analysis.id }, "analysis successfully queued");
-      // return successful response when we make the call
-      return res.status(202).json({ id: analysis.id, status: analysis.status });
-    } catch (err) { 
-        // log the error with pino, then send a response so the client is not left waiting 
-        req.log.error({ err }, 'failed to create analysis'); 
-        return res.status(500).json({ error: "Could not create analysis" }); 
-    } 
+  try {
+    const { market_id, date } = req.body ?? {};
+    if (!market_id || !date) {
+      return res.status(400).json({ error: "market_id or date missing" });
+    }
+    // pass the req body data into the createAnalysis function as one object
+    const analysis = await createAnalysis({ market_id, date });
+    // log the req that we are making to this function with our arguments
+    req.log.info({ analysisId: analysis.id }, "analysis successfully queued");
+    // return successful response when we make the call
+    return res.status(202).json({ id: analysis.id, status: analysis.status });
+  } catch (err) {
+    // log the error with pino, then send a response so the client is not left waiting
+    req.log.error({ err }, "failed to create analysis");
+    return res.status(500).json({ error: "Could not create analysis" });
+  }
 };
 
 // TODO 3: export an async function getAnalysisById(req, res)
@@ -34,6 +34,7 @@ export const postAnalysis = async (req, res) => {
 //         - if nothing was found, return a 404 with an error message
 //         - otherwise respond with the analysis (200 is the default)
 export const getAnalysisById = async (req, res) => {
+  // going to also incorporate a try and catch here as such
   try {
     // read the id from the url, for example /analyses/abc
     const { id } = req.params;
@@ -50,4 +51,5 @@ export const getAnalysisById = async (req, res) => {
     return res.status(500).json({ error: "Could not get analysis" });
   }
 };
+
 // No try/catch needed: Express 5 sends async errors to the error handler in app.js.
