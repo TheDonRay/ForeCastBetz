@@ -51,5 +51,3 @@ export const getAnalysisById = async (req, res) => {
     return res.status(500).json({ error: "Could not get analysis" });
   }
 };
-
-// No try/catch needed: Express 5 sends async errors to the error handler in app.js.
