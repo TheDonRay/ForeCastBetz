@@ -20,7 +20,7 @@ export const postAnalysis = async (req, res) => {
     // log the req that we are making to this function with our arguments
     req.log.info({ analysisId: analysis.id }, "analysis successfully queued");
     // return successful response when we make the call
-    return res.status(202).json({ id: analysis.id, status: analysis.status });
+    return res.status(200).json({ id: analysis.id, status: analysis.status });
   } catch (err) {
     // log the error with pino, then send a response so the client is not left waiting
     req.log.error({ err }, "failed to create analysis");
