@@ -18,7 +18,7 @@ This is a learning project. The aim is to learn, by building, how a backend hand
 
 ```mermaid
 flowchart LR
-    C[Client] -- "POST /analyses → 202 {id}<br/>GET /analyses/:id → status" --> API[Express API]
+    C[Client] -- "POST /analysis → 202 {id}<br/>GET /analysis/:id → status" --> API[Express API]
     API -- "insert job: queued" --> DB[(MongoDB<br/>jobs, analyses)]
     API -- "add flow" --> Q
 
@@ -43,13 +43,13 @@ The full diagram is in [`backend/system-design/analysis-pipeline-flows.drawio`](
 
 ### How a request flows
 
-1. The client sends `POST /analyses` with a `market_id` and a `date`.
+1. The client sends `POST /analysis` with a `market_id` and a `date`.
 2. The API saves a job with status `queued` in MongoDB and returns `202 { id }` straight away.
 3. The API adds a **BullMQ flow** of 3 jobs: 2 children (`market-fetch`, `forecast-fetch`) and 1 parent (`analyze`).
 4. The two fetch workers run **in parallel**. Each has its own rate limit, and each checks the Redis cache (60s TTL) before calling its external API.
 5. When both children finish, the parent job unlocks. The analysis worker reads the children's results and calls the AI service's `Analyze()` over gRPC, with a **5 second deadline**.
 6. The worker writes the result to MongoDB as `done` or `failed`.
-7. The client polls `GET /analyses/:id` until the status is `done` or `failed`.
+7. The client polls `GET /analysis/:id` until the status is `done` or `failed`.
 
 ### Design decisions
 
@@ -152,7 +152,7 @@ Never commit `.env`. Commit `.env.example` with placeholder values instead.
 
 ## API *(planned)*
 
-### `POST /analyses`
+### `POST /analysis`
 
 Starts an analysis.
 
@@ -166,7 +166,7 @@ Response: `202 Accepted`
 { "id": "6765f1c2a9e4b1d2c3f4a5b6", "status": "queued" }
 ```
 
-### `GET /analyses/:id`
+### `GET /analysis/:id`
 
 Returns the analysis status, and the result once it is `done`.
 
@@ -223,12 +223,12 @@ Agents write the boilerplate: setup, CRUD, tests and CI. The core learning code,
 
 - [x] **System design**: architecture and job flow diagram
 - [x] **Phase 0: Setup**: npm project, Express, the `app.js`/`server.js` split, Pino logger, Prettier
-- [ ] **Phase 1: API with in-memory data**: `POST /analyses` returns 202, `GET /analyses/:id` - In Progress
-  - [x] Service: create and look up analyses in an in-memory `Map`
-  - [ ] Controller: `postAnalysis` (202, 400) and `getAnalysisById` (200, 404)
-  - [ ] Routes: router mounted at `/analyses`
-  - [ ] Test all four responses: 202, 400, 200, 404
-- [ ] **Software factory** (after Phase 1): ESLint, Vitest and Supertest, GitHub Actions CI, `CLAUDE.md`, specs, `.claude/settings.json`
+- [x] **Phase 1: API with in-memory data**: `POST /analysis` returns 202, `GET /analysis/:id`
+  - [x] Service: create and look up analysis in an in-memory `Map`
+  - [x] Controller: `postAnalysis` (202, 400) and `getAnalysisById` (200, 404)
+  - [x] Routes: router mounted at `/analysis`
+  - [x] Test all four responses: 202, 400, 200, 404
+- [ ] **Software factory** - In Progress: ESLint, Vitest and Supertest, GitHub Actions CI, `CLAUDE.md`, specs, `.claude/settings.json`
 - [ ] **Phase 2: MongoDB**: Docker Compose and a Mongoose job model
 - [ ] **Phase 3: Queue**: BullMQ flow with parent and child jobs, `failParentOnFailure`, idempotent job IDs
 - [ ] **Phase 4: Fetch workers**: Kalshi and NWS clients, per-worker rate limits, Redis cache with 60s TTL
@@ -239,4 +239,4 @@ Agents write the boilerplate: setup, CRUD, tests and CI. The core learning code,
 
 ## Disclaimer
 
-This is an educational project. Its analyses are not financial advice. Prediction markets carry real financial risk.
+This is an educational project. Its analysisso are not financial advice. Prediction markets carry real financial risk.
