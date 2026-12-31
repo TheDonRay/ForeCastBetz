@@ -11,6 +11,18 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    # Programs the tests need running. GitHub starts them before the steps.
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+          # Same port as docker-compose.yml, so vitest.config.js works in both.
+          - 27018:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: backend

@@ -1,0 +1,19 @@
+# Local infrastructure for development. Start it with: docker compose up -d
+services:
+  mongodb:
+    image: mongo:8
+    ports:
+      # your computer : container. 27018 avoids a MongoDB already installed on 27017.
+      # 127.0.0.1 means only this computer can connect.
+      - "127.0.0.1:27018:27017"
+    volumes:
+      # Keeps the data when the container is stopped or recreated.
+      - mongodb-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongodb-data:

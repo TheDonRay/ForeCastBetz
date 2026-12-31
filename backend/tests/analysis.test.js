@@ -31,6 +31,25 @@ describe("POST /analysis", () => {
     expect(res.body.status).toBe("queued");
   });
 
+  it("saves the analysis with the id it returned", async () => {
+    const res = await request(app).post("/analysis").send(validBody);
+    const saved = await Analysis.findById(res.body.id);
+
+    expect(saved).toMatchObject({ ...validBody, status: "queued" });
+  });
+
+  it.each(["market_id", "date"])(
+    "saves nothing when %s is missing",
+    async (field) => {
+      const res = await request(app)
+        .post("/analysis")
+        .send({ ...validBody, [field]: undefined });
+
+      expect(res.status).toBe(400);
+      expect(await Analysis.countDocuments()).toBe(0);
+    },
+  );
+
   it("returns 400 when date is missing", async () => {
     const res = await request(app)
       .post("/analysis")
@@ -49,6 +68,18 @@ describe("GET /analysis/:id", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ id: created.body.id, ...validBody });
+  });
+
+  it("does not expose MongoDB's own fields", async () => {
+    const created = await request(app).post("/analysis").send(validBody);
+    const res = await request(app).get(`/analysis/${created.body.id}`);
+
+    // toEqual fails on any extra field, such as _id or __v
+    expect(res.body).toEqual({
+      id: created.body.id,
+      ...validBody,
+      status: "queued",
+    });
   });
 
   it("returns 404 for an unknown id", async () => {
