@@ -1,61 +1,57 @@
 // SERVICE: stores and finds analyses. No req or res in this file.
+import { isDatabaseDown } from "../config/db.js";
+import { Analysis } from "../models/analysis.model.js";
 
-// TODO 1: import randomUUID from 'node:crypto'
-import { randomUUID } from "node:crypto";
+// Tells the controller that MongoDB is down, without exposing Mongoose to it.
+export class DatabaseUnavailableError extends Error {}
 
-// TODO 2: create a Map named analyses, outside any function so it persists between requests
-//         key = analysis id, value = the whole analysis object
-//         (temporary: MongoDB replaces it in Phase 2)
-const Analyses = new Map();
+// Longer than serverSelectionTimeoutMS, but still under the 2 second limit.
+const QUERY_TIMEOUT_MS = 1800;
 
-// // represent key and value example here as such
-// Analyses.set("dfsbdudf", {
-//   id: "dfsbdudf",
-//   market_id: "DFBHDFH-SDKJ-K15",
-//   date: "2026-12-23",
-//   status: "queued",
-// });
+// Runs a database call. If MongoDB can't be reached, or is connected but
+// doesn't answer in time, it throws DatabaseUnavailableError.
+const runQuery = async (query) => {
+  let timer;
+  const timeout = new Promise((resolve, reject) => {
+    timer = setTimeout(
+      () => reject(new DatabaseUnavailableError("Database timed out")),
+      QUERY_TIMEOUT_MS,
+    );
+  });
 
-// // just a simple check to make sure that we get that specific object for the id that we want to get information for.
-// console.log(Analyses.get("dfsbdudf"));
-
-// TODO 3: export an async function createAnalysis({ market_id, date })
-//         - generate an id with randomUUID()
-//         - build the object: id, market_id, date, status: 'queued'
-//         - save it in the Map with .set()
-//         - return the object
-export const createAnalysis = async ({ market_id, date }) => {
-  // id generated here
-  const idGenerated = randomUUID();
-  //check for id valid
-  // console.log(`id generated: ${idGenerated}`);
-  // definet the analysis object here as such:
-  const analysisObject = {
-    id: idGenerated,
-    market_id: market_id,
-    date: date,
-    status: "queued",
-  };
-  // input that into the map here as such
-  // console.log("Analysis Object created successfully");
-  //save it into the map
-  Analyses.set(idGenerated, analysisObject);
-  //return the object here as such
-  return analysisObject;
+  try {
+    // Whichever finishes first wins.
+    return await Promise.race([query(), timeout]);
+  } catch (err) {
+    if (isDatabaseDown(err)) {
+      throw new DatabaseUnavailableError("Database unavailable", {
+        cause: err,
+      });
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 };
 
-// test run below for the function we just worked on
-// going to go ahead and invoke this function here as such
-// const testRun = await createAnalysis({
-//     market_id: 'DFBHDFH-SDKJ-K15',
-//     date: '2026-12-23'
-// });
+// Turn a MongoDB document into the shape the API returns:
+// _id becomes id, and __v is left out.
+//doc is short for document, MongoDB's word for one saved record (like a row in a SQL table)
+const toAnalysis = (doc) => ({
+  id: doc._id,
+  market_id: doc.market_id,
+  date: doc.date,
+  status: doc.status,
+});
 
-//log it now
-// console.log(testRun);
+// The model fills in the id and the "queued" status.
+export const createAnalysis = async ({ market_id, date }) => {
+  const doc = await runQuery(() => Analysis.create({ market_id, date }));
+  return toAnalysis(doc);
+};
 
-// TODO 4: export an async function getAnalysis(id)
-//         - return what the Map has for that id (undefined if there is no match)
+// Returns null if no analysis has this id.
 export const getAnalysis = async (id) => {
-  return Analyses.get(id);
+  const doc = await runQuery(() => Analysis.findById(id));
+  return doc ? toAnalysis(doc) : null;
 };
