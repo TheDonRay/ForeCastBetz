@@ -114,7 +114,7 @@ ForeCastBetz/
 
 ## Getting started
 
-> Some of these steps depend on files that don't exist yet. They are marked *(planned)*.
+> Parts that aren't built yet are marked *(planned)*.
 
 ### Prerequisites
 
@@ -128,25 +128,27 @@ ForeCastBetz/
 git clone https://github.com/TheDonRay/ForeCastBetz.git
 cd ForeCastBetz/backend
 npm install
-cp .env.example .env          # (planned) then fill in the values
-docker compose up -d          # (planned) starts MongoDB and both Redis instances
+# create backend/.env with the variables below
+docker compose up -d          # starts MongoDB (both Redis instances are planned)
 npm run dev                   # starts the API with nodemon
 ```
 
-### Environment variables *(planned)*
+### Environment variables
+
+Only `PORT`, `LOG_LEVEL` and `MONGO_URI` are used so far. The rest are planned. `MONGO_URI` is required.
 
 | Variable | Example | Purpose |
 | --- | --- | --- |
 | `PORT` | `3000` | Port for the API |
 | `LOG_LEVEL` | `info` | Pino log level |
-| `MONGO_URI` | `mongodb://localhost:27017/forecastbetz` | MongoDB connection |
+| `MONGO_URI` | `mongodb://127.0.0.1:27018/forecastbetz` | MongoDB connection (Docker Compose uses port 27018) |
 | `QUEUE_REDIS_URL` | `redis://localhost:6379` | Redis for BullMQ (noeviction) |
 | `CACHE_REDIS_URL` | `redis://localhost:6380` | Redis for the cache (60s TTL) |
 | `KALSHI_BASE_URL` | `https://api.elections.kalshi.com/trade-api/v2` | Kalshi API |
 | `NWS_USER_AGENT` | `ForeCastBetz (you@example.com)` | NWS requires a User-Agent that identifies your app |
 | `AI_SERVICE_ADDR` | `localhost:50051` | gRPC address of the AI service |
 
-Never commit `.env`. Commit `.env.example` with placeholder values instead.
+Set these in `backend/.env`, and never commit that file. Tests don't need it, but they do need the MongoDB container running.
 
 ---
 
@@ -229,7 +231,7 @@ Agents write the boilerplate: setup, CRUD, tests and CI. The core learning code,
   - [x] Routes: router mounted at `/analysis`
   - [x] Test all four responses: 202, 400, 200, 404
 - [ ] **Software factory** - In Progress: ESLint, Vitest and Supertest, GitHub Actions CI, `CLAUDE.md`, specs, `.claude/settings.json`
-- [ ] **Phase 2: MongoDB**: Docker Compose and a Mongoose job model
+- [x] **Phase 2: MongoDB**: Docker Compose and a Mongoose analysis model
 - [ ] **Phase 3: Queue**: BullMQ flow with parent and child jobs, `failParentOnFailure`, idempotent job IDs
 - [ ] **Phase 4: Fetch workers**: Kalshi and NWS clients, per-worker rate limits, Redis cache with 60s TTL
 - [ ] **Phase 5: gRPC**: `analysis.proto`, the AI service, `Analyze()` with a 5s deadline

@@ -18,7 +18,7 @@ Analyses are saved in MongoDB instead of an in-memory `Map`, so they survive a s
 ## Constraints
 
 - Use Mongoose, with MongoDB running locally through Docker Compose.
-- The connection string comes from `MONGO_URI`. Add it to `.env.example` with a placeholder value.
+- The connection string comes from `MONGO_URI`, set in `backend/.env`, which is never committed.
 - Keep generating ids with `randomUUID()`, and store them as a string `_id`.
 - Allowed statuses: `queued`, `running`, `done`, `failed`. New analyses start as `queued`.
 - Only the service layer uses the Mongoose model. Controllers and routes never touch it.

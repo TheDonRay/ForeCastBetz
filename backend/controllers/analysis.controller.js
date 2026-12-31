@@ -1,7 +1,11 @@
 // CONTROLLER: reads the request, calls the service, sends the response.
 
 // TODO 1: import createAnalysis and getAnalysis from '../services/analysis.service.js'
-import { createAnalysis, getAnalysis } from "../services/analysis.service.js";
+import {
+  createAnalysis,
+  getAnalysis,
+  DatabaseUnavailableError,
+} from "../services/analysis.service.js";
 
 // TODO 2: export an async function postAnalysis(req, res)
 //         - read market_id and date from req.body ?? {} (body is undefined if no JSON is sent)
@@ -24,6 +28,9 @@ export const postAnalysis = async (req, res) => {
   } catch (err) {
     // log the error with pino, then send a response so the client is not left waiting
     req.log.error({ err }, "failed to create analysis");
+    if (err instanceof DatabaseUnavailableError) {
+      return res.status(503).json({ error: "Database unavailable, try again" });
+    }
     return res.status(500).json({ error: "Could not create analysis" });
   }
 };
@@ -48,6 +55,9 @@ export const getAnalysisById = async (req, res) => {
     return res.json(analysis);
   } catch (err) {
     req.log.error({ err }, "failed to get analysis");
+    if (err instanceof DatabaseUnavailableError) {
+      return res.status(503).json({ error: "Database unavailable, try again" });
+    }
     return res.status(500).json({ error: "Could not get analysis" });
   }
 };
